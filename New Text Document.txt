@@ -1,0 +1,101 @@
+import pyttsx3
+import os
+import datetime
+import subprocess
+import sys
+import webbrowser
+
+# Initialize the text-to-speech engine
+engine = pyttsx3.init()
+voices = engine.getProperty('voices')
+engine.setProperty('voice', voices[1].id)  # male voice
+
+def speak(text):
+    engine.say(text)
+    engine.runAndWait()
+
+def open_software(software_name):
+    if 'chrome' in software_name:
+        speak('Opening Chrome...')
+        program = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
+        subprocess.Popen([program])
+
+    elif 'microsoft edge' in software_name:
+        speak('Opening Microsoft Edge...')
+        program = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+        subprocess.Popen([program])
+
+    elif 'notepad' in software_name:
+        speak('Opening Notepad...')
+        subprocess.Popen(['notepad.exe'])
+
+    elif 'calculator' in software_name:
+        speak('Opening Calculator...')
+        subprocess.Popen(['calc.exe'])
+
+    else:
+        speak(f"I couldn't find the software {software_name}")
+
+def close_software(software_name):
+    if 'chrome' in software_name:
+        speak('Closing Chrome...')
+        os.system("taskkill /f /im chrome.exe")
+
+    elif 'microsoft edge' in software_name:
+        speak('Closing Microsoft Edge...')
+        os.system("taskkill /f /im msedge.exe")
+
+    elif 'notepad' in software_name:
+        speak('Closing Notepad...')
+        os.system("taskkill /f /im notepad.exe")
+
+    elif 'calculator' in software_name:
+        speak('Closing Calculator...')
+        os.system("taskkill /f /im calc.exe")
+
+    else:
+        speak(f"I couldn't find any open software named {software_name}")
+
+def play_on_youtube():
+    speak("What should I search on YouTube?")
+    search_query = input("Enter what to search on YouTube: ").strip()
+    if search_query:
+        speak(f"Searching YouTube for {search_query}")
+        url = f"https://www.youtube.com/results?search_query={search_query.replace(' ', '+')}"
+        webbrowser.open(url)
+    else:
+        speak("You did not enter anything to search.")
+
+def handle_command(text):
+    text = text.lower()
+    if 'stop' in text:
+        speak('Stopping the program. Goodbye!')
+        sys.exit()
+    elif 'open' in text:
+        software_name = text.replace('open', '').strip()
+        open_software(software_name)
+    elif 'close' in text:
+        software_name = text.replace('close', '').strip()
+        close_software(software_name)
+    elif 'time' in text:
+        current_time = datetime.datetime.now().strftime('%I:%M %p')
+        print(current_time)
+        speak(current_time)
+    elif 'who is god' in text:
+        speak('Ajitheyyy Kadavuleyy')
+    elif 'what is your name' in text:
+        speak('My name is Jarvis, your Artificial Intelligence')
+    elif 'play' in text:
+        play_on_youtube()
+    else:
+        speak("Sorry, I didn't understand that.")
+
+# Main loop
+if _name_ == "_main_":
+    while True:
+        wake_word = input("Type wake word to activate (type 'jarvis'): ").strip().lower()
+        if wake_word == 'jarvis':
+            speak('Hi Sir, How can I help you?')
+            while True:
+                user_input = input("Enter command (or type 'stop' to quit): ")
+                handle_command(user_input)
